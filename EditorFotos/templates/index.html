@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Rental Holidays | Procesador</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #e63946; --dark: #1d3557; }
+        body { font-family: 'Montserrat', sans-serif; background-color: #f4f7f6; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); text-align: center; max-width: 450px; width: 90%; border-top: 5px solid var(--primary); }
+
+        /* Estilo Drag & Drop */
+        .upload-area { border: 2px dashed #ccc; padding: 30px; border-radius: 15px; position: relative; transition: 0.3s; }
+        .upload-area:hover { border-color: var(--primary); background: #fff5f5; }
+        input[type="file"] { position: absolute; width: 100%; height: 100%; top: 0; left: 0; opacity: 0; cursor: pointer; }
+
+        .btn-submit { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; width: 100%; font-weight: 600; margin-top: 20px; cursor: pointer; }
+
+        /* OVERLAY DE CARGA */
+        #loading-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.9); z-index: 999;
+            flex-direction: column; align-items: center; justify-content: center;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin-bottom: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .file-name { color: var(--primary); font-weight: 600; margin-top: 10px; font-size: 0.9rem; }
+
+        /* Clase para cuando el archivo está cargado */
+.upload-area.active {
+    border-color: #2a9d8f !important; /* Verde esmeralda */
+    background-color: #e9f5f2 !important;
+}
+
+.file-name.success {
+    color: #264653;
+    background: #c7e9e1;
+    padding: 5px 10px;
+    border-radius: 5px;
+    display: inline-block;
+    margin-top: 15px;
+}
+    </style>
+</head>
+<body>
+
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <h2 style="color: var(--dark)">Procesando imágenes...</h2>
+    <p style="color: #666">Esto puede tardar un poco.</p>
+    <p><b>No cierres esta ventana.</b></p>
+</div>
+
+<div class="container" id="main-content">
+    <img src="/static/fotodefintiva3.png" style="width: 100px; margin-bottom: 20px;">
+    <h1>¡Hola, {{ nombre }}!</h1>
+
+    <form action="/procesar" method="post" enctype="multipart/form-data" id="upload-form">
+        <div class="upload-area" id="drop-area">
+            <div id="icon-container">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#ccc" viewBox="0 0 24 24" id="upload-icon">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                </svg>
+            </div>
+            <p id="msg-text">Arrastra el ZIP aquí o haz clic</p>
+            <input type="file" name="zip_fotos" id="file-input" accept=".zip" required>
+            <div id="file-name-display" class="file-name"></div>
+        </div>
+        <button type="submit" class="btn-submit">INICIAR PROCESAMIENTO</button>
+    </form>
+</div>
+
+<script>
+    const fileInput = document.getElementById('file-input');
+    const dropArea = document.getElementById('drop-area');
+    const display = document.getElementById('file-name-display');
+    const msgText = document.getElementById('msg-text');
+    const iconContainer = document.getElementById('icon-container');
+
+    fileInput.addEventListener('change', () => {
+        if(fileInput.files[0]) {
+            // 1. Cambiamos a color verde
+            dropArea.classList.add('active');
+
+            // 2. Actualizamos texto y nombre
+            msgText.innerText = "¡Archivo detectado!";
+            display.innerText = fileInput.files[0].name;
+            display.classList.add('success');
+
+            // 3. Cambiamos el icono por un check verde
+            iconContainer.innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="#2a9d8f" viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>`;
+        }
+    });
+
+    // Control del Spinner (el que ya teníamos)
+    const form = document.getElementById('upload-form');
+    const overlay = document.getElementById('loading-overlay');
+
+    form.onsubmit = function() {
+        overlay.style.display = 'flex';
+        document.getElementById('main-content').style.opacity = '0.3';
+
+        // Desaparece tras 5 segundos (cuando la descarga suele empezar)
+        setTimeout(() => {
+            overlay.style.display = 'none';
+            document.getElementById('main-content').style.opacity = '1';
+        }, 5000);
+    };
+</script>
+
+</body>
+</html>
